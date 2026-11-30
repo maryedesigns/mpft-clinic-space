@@ -1,0 +1,20 @@
+/* Small additions to the NHS.UK styles. Classes start with "app-" so they are
+   easy to tell apart from the design system's own "nhsuk-" classes. */
+
+/* Keep short values such as "CSR-000003" on one line (NHS's own nowrap class only applies on mobile). */
+.app-nowrap {
+  white-space: nowrap;
+}
+
+/* Wide tables scroll sideways inside their own box on small screens, instead of squashing. */
+.app-table-scroll {
+  overflow-x: auto;
+}
+
+/* NHS tables are 4px wider than their container (with -2px margins). Inside a scrolling
+   box that overhang would always show a scrollbar, so make them exactly full width here. */
+.app-table-scroll .nhsuk-table {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
