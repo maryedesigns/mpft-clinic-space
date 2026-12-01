@@ -321,7 +321,7 @@ The app only depends on an `IEmailSender` interface; `Program.cs` plugs in `File
 | **Two kinds of date** | Booking times are UK clinic wall-clock times shown exactly as stored; system timestamps are UTC and shown in UK time (GMT/BST). |
 | **Accessibility** | Labels on every field, error messages linked to their fields, focus moved to the error summary and confirm box, status shown as words not just colour, a page title per page, skip link. |
 
-### Trade-offs and what I'd add for production
+### Trade-offs and what I would add for production
 
 - **Authentication:** username/password is a stand-in, as the brief says. In production this would be **Microsoft Entra ID** (OpenID Connect); the rest of the app only relies on the user id, name, email and role claims, so only the sign-in part would change.
 - **Brute-force protection:** no login rate limiting or account lockout — Entra would provide this; otherwise ASP.NET Core's rate limiter could be added.
@@ -342,18 +342,18 @@ The app only depends on an `IEmailSender` interface; `Program.cs` plugs in `File
 I used **Claude (Anthropic) via Claude Code** as a pair-programming assistant throughout this exercise.
 
 **Where AI helped**
-- Planning: interpreting the brief and spreadsheet, and planning the stages and architecture.
-- Backend: database design, migrations, CSV seeding, authentication, the API and email notifications.
-- Frontend: building the React app in stages, from authentication and routing to the request and admin screens.
-- Testing & debugging: writing integration tests and working through errors.
-- Documentation: structuring and drafting this README.
+- **Planning:** interpreting the brief and spreadsheet, and planning the stages and architecture.
+- **Backend:** database design, migrations, CSV seeding, authentication, the API and email notifications.
+- **Frontend:** building the React app in stages, from authentication and routing to the request and admin screens.
+- **Testing & debugging:** writing integration tests and working through errors.
+- **Documentation:** structuring and drafting this README.
 
 **How I reviewed, validated and adapted it**
-- Step-by-step review: I worked through the project one stage at a time, reviewing changes before proceeding and asking Claude to explain anything I did not fully understand.
-- Understanding and simplifying code: Where implementations were more complex than I felt necessary or comfortable maintaining, I simplified them. For example, I removed login rate limiting and some advanced query logic. I also restructured the project into a layered Controllers / Services / Models / DTOs architecture that I could comfortably understand and maintain.
-- Questioning technical recommendations: I did not automatically accept every suggestion. For example, I questioned whether sharing DTO types between the backend and frontend was necessary. After considering the trade-offs, I decided to retain separately maintained, hand-written types and documented that decision.
-- Testing and validation: I validated the implementation at each stage using automated tests (57 backend and 24 frontend tests), manually testing the application in a browser against the real API, and checking the underlying data in SQL Server and generated email files.
-- Identifying and fixing issues: Testing and manual checks helped identify several genuine issues, which were investigated and corrected. These included an incorrect expected region count, UTC timestamps missing a timezone marker, incorrect navigation following sign-out, an error summary unexpectedly taking keyboard focus while typing, an unknown /api route returning the React application, and a test that was passing despite the underlying bug still being present.
+- **Step-by-step review:** I worked through the project one stage at a time, reviewing changes before proceeding and asking Claude to explain anything I did not fully understand.
+- **Understanding and simplifying code:** Where implementations were more complex than I felt necessary or comfortable maintaining, I simplified them. For example, I removed login rate limiting and some advanced query logic. I also restructured the project into a layered Controllers / Services / Models / DTOs architecture that I could comfortably understand and maintain.
+- **Questioning technical recommendations:** I did not automatically accept every suggestion. For example, I questioned whether sharing DTO types between the backend and frontend was necessary. After considering the trade-offs, I decided to retain separately maintained, hand-written types and documented that decision.
+- **Testing and validation:** I validated the implementation at each stage using automated tests (57 backend and 24 frontend tests), manually testing the application in a browser against the real API, and checking the underlying data in SQL Server and generated email files.
+- **Identifying and fixing issues:** Testing and manual checks helped identify several genuine issues, which were investigated and corrected. These included an incorrect expected region count, UTC timestamps missing a timezone marker, incorrect navigation following sign-out, an error summary unexpectedly taking keyboard focus while typing, an unknown /api route returning the React application, and a test that was passing despite the underlying bug still being present.
 
 **My understanding of the final implementation**
 
