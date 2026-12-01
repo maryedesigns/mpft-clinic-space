@@ -164,10 +164,10 @@ export default function NewRequestPage() {
             options={buildings} value={form.buildingId} onChange={(v) => update('buildingId', v)}
             error={error('buildingId')} />
 
-          {/* Times are picked as 24-hour, matching how they are shown everywhere else. */}
+          {/* Day / Month / Year and a 24-hour time, the same on every computer. */}
           <h2 className="nhsuk-heading-m">When do you need the space?</h2>
           <DateTimeInput id="startDateTime" legend="Start date and time"
-            hint="Use the time at the clinic (UK time), for example 14:30" value={form.startDateTime}
+            hint="For example, 15 3 2027 at 14:30. Use the time at the clinic (UK time)." value={form.startDateTime}
             onChange={(v) => update('startDateTime', v)} error={error('startDateTime')} />
           <DateTimeInput id="endDateTime" legend="End date and time"
             hint="Must be after the start" value={form.endDateTime}

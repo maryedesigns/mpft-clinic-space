@@ -1,45 +1,46 @@
 import { useState } from 'react'
+import { combine, hours, minutes, split, type Parts } from '../../utils/dateTimeParts'
 import ErrorMessage from './ErrorMessage'
 
 interface Props {
-  /** Field name; the date box gets this id so the error summary can link to it. */
+  /** Field name; the Day box gets this id so the error summary can link to it. */
   id: string
   legend: string
   hint?: string
-  /** "YYYY-MM-DDTHH:mm", or null until the date, hour and minute are all chosen. */
+  /** "YYYY-MM-DDTHH:mm", or null until a real date, hour and minute are all entered. */
   value: string | null
   onChange: (value: string | null) => void
   error?: string
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-const hours = Array.from({ length: 24 }, (_, i) => pad(i))
-const minutes = Array.from({ length: 12 }, (_, i) => pad(i * 5))
-
 /**
- * Date plus 24-hour time. A native datetime-local picker shows AM/PM on computers set to a
- * 12-hour locale, so the time is chosen from 00-23 hour and minute lists instead.
+ * NHS-style Day / Month / Year boxes plus 24-hour hour and minute lists. The browser's own
+ * date and time pickers follow the computer's region (mm/dd/yyyy, AM/PM on a US-set machine),
+ * so this shows the same UK format to everyone.
  */
 export default function DateTimeInput({ id, legend, hint, value, onChange, error }: Props) {
-  const [initialDate, initialTime = ''] = (value ?? '').split('T')
-  const [date, setDate] = useState(initialDate)
-  const [hour, setHour] = useState(initialTime.slice(0, 2))
-  const [minute, setMinute] = useState(initialTime.slice(3, 5))
+  const [parts, setParts] = useState<Parts>(() => split(value))
 
-  function change(next: { date?: string; hour?: string; minute?: string }) {
-    const d = next.date ?? date
-    const h = next.hour ?? hour
-    const m = next.minute ?? minute
-    setDate(d)
-    setHour(h)
-    setMinute(m)
-    onChange(d && h && m ? `${d}T${h}:${m}` : null)
+  function change(next: Partial<Parts>) {
+    const updated = { ...parts, ...next }
+    setParts(updated)
+    onChange(combine(updated))
   }
 
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const inputClass = (width: number) =>
+    `nhsuk-input nhsuk-date-input__input nhsuk-input--width-${width}${error ? ' nhsuk-input--error' : ''}`
   const selectClass = `nhsuk-select app-time-select${error ? ' nhsuk-select--error' : ''}`
+
+  const textBox = (part: 'day' | 'month' | 'year', label: string, width: number, boxId: string) => (
+    <div className="nhsuk-date-input__item">
+      <label className="nhsuk-label nhsuk-date-input__label" htmlFor={boxId}>{label}</label>
+      <input className={inputClass(width)} id={boxId} name={boxId} type="text" inputMode="numeric"
+        value={parts[part]} onChange={(e) => change({ [part]: e.target.value.trim() })} />
+    </div>
+  )
 
   return (
     <div className={`nhsuk-form-group${error ? ' nhsuk-form-group--error' : ''}`}>
@@ -49,15 +50,13 @@ export default function DateTimeInput({ id, legend, hint, value, onChange, error
         {error && <ErrorMessage id={errorId!} message={error} />}
 
         <div className="nhsuk-date-input">
-          <div className="nhsuk-date-input__item">
-            <label className="nhsuk-label nhsuk-date-input__label" htmlFor={id}>Date</label>
-            <input className={`nhsuk-input${error ? ' nhsuk-input--error' : ''}`} id={id} name={id}
-              type="date" value={date} onChange={(e) => change({ date: e.target.value })} />
-          </div>
+          {textBox('day', 'Day', 2, id)}
+          {textBox('month', 'Month', 2, `${id}-month`)}
+          {textBox('year', 'Year', 4, `${id}-year`)}
           <div className="nhsuk-date-input__item">
             <label className="nhsuk-label nhsuk-date-input__label" htmlFor={`${id}-hour`}>Hour (24-hour)</label>
             <select className={selectClass} id={`${id}-hour`} name={`${id}-hour`}
-              value={hour} onChange={(e) => change({ hour: e.target.value })}>
+              value={parts.hour} onChange={(e) => change({ hour: e.target.value })}>
               <option value="">--</option>
               {hours.map((h) => <option key={h} value={h}>{h}</option>)}
             </select>
@@ -65,7 +64,7 @@ export default function DateTimeInput({ id, legend, hint, value, onChange, error
           <div className="nhsuk-date-input__item">
             <label className="nhsuk-label nhsuk-date-input__label" htmlFor={`${id}-minute`}>Minute</label>
             <select className={selectClass} id={`${id}-minute`} name={`${id}-minute`}
-              value={minute} onChange={(e) => change({ minute: e.target.value })}>
+              value={parts.minute} onChange={(e) => change({ minute: e.target.value })}>
               <option value="">--</option>
               {minutes.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
