@@ -6,6 +6,7 @@ import { createRequest } from '../api/requests'
 import { useAuth } from '../auth/useAuth'
 import ErrorSummary from '../components/ErrorSummary'
 import Checkbox from '../components/form/Checkbox'
+import DateTimeInput from '../components/form/DateTimeInput'
 import Select from '../components/form/Select'
 import Textarea from '../components/form/Textarea'
 import TextInput from '../components/form/TextInput'
@@ -163,15 +164,14 @@ export default function NewRequestPage() {
             options={buildings} value={form.buildingId} onChange={(v) => update('buildingId', v)}
             error={error('buildingId')} />
 
-          {/* The date picker shows dates in the format of the user's own computer, so the hints
-              describe what to enter rather than showing one fixed format. */}
+          {/* Times are picked as 24-hour, matching how they are shown everywhere else. */}
           <h2 className="nhsuk-heading-m">When do you need the space?</h2>
-          <TextInput id="startDateTime" label="Start date and time" type="datetime-local"
-            hint="Use the time at the clinic (UK time)" value={form.startDateTime ?? ''}
-            onChange={(v) => update('startDateTime', v || null)} error={error('startDateTime')} />
-          <TextInput id="endDateTime" label="End date and time" type="datetime-local"
-            hint="Must be after the start" value={form.endDateTime ?? ''}
-            onChange={(v) => update('endDateTime', v || null)} error={error('endDateTime')} />
+          <DateTimeInput id="startDateTime" legend="Start date and time"
+            hint="Use the time at the clinic (UK time), for example 14:30" value={form.startDateTime}
+            onChange={(v) => update('startDateTime', v)} error={error('startDateTime')} />
+          <DateTimeInput id="endDateTime" legend="End date and time"
+            hint="Must be after the start" value={form.endDateTime}
+            onChange={(v) => update('endDateTime', v)} error={error('endDateTime')} />
 
           <h2 className="nhsuk-heading-m">Requirements</h2>
           <YesNoRadios id="sinkRequired" legend="Is a sink required?"

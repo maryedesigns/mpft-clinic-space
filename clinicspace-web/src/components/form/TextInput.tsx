@@ -7,7 +7,7 @@ interface Props {
   onChange: (value: string) => void
   hint?: string
   error?: string
-  type?: 'text' | 'email' | 'password' | 'datetime-local'
+  type?: 'text' | 'email' | 'password'
   autoComplete?: string
   /** NHS.UK width class, e.g. "nhsuk-input--width-10" for short answers like a cost code. */
   widthClass?: string

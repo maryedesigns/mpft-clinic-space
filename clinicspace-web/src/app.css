@@ -18,3 +18,9 @@
   margin-left: 0;
   margin-right: 0;
 }
+
+/* Hour and minute lists on the date-and-time fields: narrow, so date, hour and minute sit on one line. */
+.app-time-select {
+  min-width: 0;
+  width: auto;
+}
